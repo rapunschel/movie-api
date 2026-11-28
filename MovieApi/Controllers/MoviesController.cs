@@ -22,11 +22,32 @@ namespace MovieApi.Controllers
             _context = context;
         }
 
-        // GET: api/Movies
+        // GET: api/Movies?genre=Drama&year=2022
+#nullable enable
         [HttpGet]
-        public async Task<ActionResult<IEnumerable<MovieDto>>> GetMovies()
+        public async Task<ActionResult<IEnumerable<MovieDto>>> GetMovies(
+            [FromQuery] string? genre,
+            [FromQuery] int? year,
+            [FromQuery] string? actor)
         {
-            var movies = await _context.Movies.Select(m => new MovieDto
+            var query = _context.Movies.AsQueryable();
+
+            if (!string.IsNullOrEmpty(genre))
+            {
+                query = query.Where(m => m.Genre.Name == genre);
+            }
+
+            if (year.HasValue)
+            {
+                query = query.Where(m => m.Year == year.Value);
+            }
+
+            if (!string.IsNullOrEmpty(actor))
+            {
+                query = query.Where(m => m.Actors.Any(a => a.Name == actor));
+            }
+
+            var movies = await query.Select(m => new MovieDto
             {
                 Id = m.Id,
                 Title = m.Title,
@@ -39,9 +60,6 @@ namespace MovieApi.Controllers
         }
 
         // GET: api/Movies/5
-
-        // GET: api/Movies/5
-        // GET: api/Movies/5?withactors=true
         [HttpGet("{id}")]
         public async Task<IActionResult> GetMovie(
             int id,
@@ -86,6 +104,7 @@ namespace MovieApi.Controllers
             return Ok(movieDto);
         }
 
+
         // GET: api/Movies/5/details
         [HttpGet("{id}/details")]
         public async Task<IActionResult> GetDetails(int id)
@@ -124,30 +143,28 @@ namespace MovieApi.Controllers
         // PUT: api/Movies/5
         // To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
         [HttpPut("{id}")]
-        public async Task<IActionResult> PutMovie(int id, Movie movie)
+        public async Task<IActionResult> PutMovie(int id, MovieUpdateDto dto)
         {
-            if (id != movie.Id)
+            var movie = await _context.Movies.FindAsync(id);
+
+            if (movie == null)
             {
-                return BadRequest();
+                return NotFound();
             }
 
-            _context.Entry(movie).State = EntityState.Modified;
+            var genre = await _context.Genres.FirstOrDefaultAsync(g => g.Name.ToLower() == dto.Genre.ToLower());
 
-            try
+            if (genre == null)
             {
-                await _context.SaveChangesAsync();
+                return BadRequest("Genre does not exist.");
             }
-            catch (DbUpdateConcurrencyException)
-            {
-                if (!MovieExists(id))
-                {
-                    return NotFound();
-                }
-                else
-                {
-                    throw;
-                }
-            }
+
+            movie.Title = dto.Title;
+            movie.Year = dto.Year;
+            movie.Genre = genre;
+            movie.Duration = dto.Duration;
+
+            await _context.SaveChangesAsync();
 
             return NoContent();
         }
@@ -155,14 +172,32 @@ namespace MovieApi.Controllers
         // POST: api/Movies
         // To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
         [HttpPost]
-        public async Task<ActionResult<Movie>> PostMovie(Movie movie)
+        public async Task<IActionResult> PostMovie(MovieCreateDto dto)
         {
+            var genre = await _context.Genres.FirstOrDefaultAsync(g => g.Name == dto.Genre);
+
+            if (genre == null)
+            {
+                return BadRequest("Genre does not exist.");
+            }
+
+            var movie = new Movie
+            {
+                Title = dto.Title,
+                Year = dto.Year,
+                Genre = genre,
+                Duration = dto.Duration
+            };
+
             _context.Movies.Add(movie);
             await _context.SaveChangesAsync();
 
-            return CreatedAtAction("GetMovie", new { id = movie.Id }, movie);
+            return CreatedAtAction(
+                nameof(GetMovie),
+                new { id = movie.Id },
+                movie
+            );
         }
-
         // DELETE: api/Movies/5
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteMovie(int id)

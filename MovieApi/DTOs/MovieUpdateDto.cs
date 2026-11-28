@@ -14,7 +14,7 @@ public class MovieUpdateDto
     public int Year { get; set; }
 
     [Required]
-    public Genre Genre { get; set; }
+    public string Genre { get; set; }
 
     [Required]
     [Range(1, 999)]
