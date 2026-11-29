@@ -169,6 +169,22 @@ namespace MovieApi.Controllers
             return NoContent();
         }
 
+
+        [HttpPost("{movieId}/actors/{actorId}")]
+        public async Task<IActionResult> AddActorToMovie(int movieId, int actorId)
+        {
+            var movie = await _context.Movies.Include(m => m.Actors).FirstOrDefaultAsync(m => m.Id == movieId);
+            if (movie == null) return NotFound("Movie not found");
+
+            var actor = await _context.Actors.FirstOrDefaultAsync(a => a.Id == actorId);
+            if (actor == null) return NotFound("Actor not found");
+
+            if (movie.Actors.Any(a => a.Id == actorId)) return BadRequest("Actor is already in this omovie");
+
+            movie.Actors.Add(actor);
+            await _context.SaveChangesAsync();
+            return NoContent();
+        }
         // POST: api/Movies
         // To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
         [HttpPost]
@@ -214,9 +230,6 @@ namespace MovieApi.Controllers
             return NoContent();
         }
 
-        private bool MovieExists(int id)
-        {
-            return _context.Movies.Any(e => e.Id == id);
-        }
+
     }
 }
