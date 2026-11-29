@@ -78,7 +78,7 @@ namespace MovieApi.Controllers
             );
         }
 
-        [HttpPost("~/movies/{movieId}/actors/{actorId}")]
+        [HttpPost("~/api/movies/{movieId}/actors/{actorId}")]
         public async Task<IActionResult> AddActorToMovie(int movieId, int actorId)
         {
             var movie = await _context.Movies.Include(m => m.Actors).FirstOrDefaultAsync(m => m.Id == movieId);
