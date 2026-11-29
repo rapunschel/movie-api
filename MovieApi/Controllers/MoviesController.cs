@@ -125,7 +125,7 @@ namespace MovieApi.Controllers
                 Reviews = movie.Reviews.Select(r => new ReviewDto
                 {
                     Id = r.Id,
-                    ReviwerName = r.ReviwerName,
+                    ReviewerName = r.ReviwerName,
                     Comment = r.Comment,
                     Rating = r.Rating
                 }).ToList(),

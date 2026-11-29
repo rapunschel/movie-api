@@ -35,7 +35,7 @@ namespace MovieApi.Controllers
                 .Select(r => new ReviewDto
                 {
                     Id = r.Id,
-                    ReviwerName = r.ReviwerName,
+                    ReviewerName = r.ReviwerName,
                     Comment = r.Comment,
                     Rating = r.Rating
                 })
@@ -59,7 +59,7 @@ namespace MovieApi.Controllers
             var review = new Review
             {
                 Id = movieId,
-                ReviwerName = reviewDto.ReviwerName,
+                ReviwerName = reviewDto.ReviewerName,
                 Comment = reviewDto.Comment,
                 Rating = reviewDto.Rating,
             };
@@ -70,7 +70,7 @@ namespace MovieApi.Controllers
             var result = new ReviewDto
             {
                 Id = review.Id,
-                ReviwerName = review.ReviwerName,
+                ReviewerName = review.ReviwerName,
                 Comment = review.Comment,
                 Rating = review.Rating
             };
