@@ -136,18 +136,18 @@ namespace MovieApi.Migrations
                     b.Property<string>("Comment")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<int?>("MovieId")
-                        .HasColumnType("int");
-
                     b.Property<int>("Rating")
                         .HasColumnType("int");
 
                     b.Property<string>("ReviwerName")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<int?>("movieId")
+                        .HasColumnType("int");
+
                     b.HasKey("Id");
 
-                    b.HasIndex("MovieId");
+                    b.HasIndex("movieId");
 
                     b.ToTable("Reviews");
                 });
@@ -184,9 +184,11 @@ namespace MovieApi.Migrations
 
             modelBuilder.Entity("MovieApi.Models.Review", b =>
                 {
-                    b.HasOne("MovieApi.Models.Movie", null)
+                    b.HasOne("MovieApi.Models.Movie", "movie")
                         .WithMany("Reviews")
-                        .HasForeignKey("MovieId");
+                        .HasForeignKey("movieId");
+
+                    b.Navigation("movie");
                 });
 
             modelBuilder.Entity("MovieApi.Models.Movie", b =>
