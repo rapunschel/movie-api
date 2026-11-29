@@ -55,13 +55,12 @@ namespace MovieApi.Controllers
                 return NotFound("Movie not found.");
             }
 
-            // TODO change
             var review = new Review
             {
-                Id = movieId,
                 ReviwerName = reviewDto.ReviewerName,
                 Comment = reviewDto.Comment,
                 Rating = reviewDto.Rating,
+                movie = movie
             };
 
             _context.Reviews.Add(review);
@@ -77,7 +76,7 @@ namespace MovieApi.Controllers
 
             return CreatedAtAction(
                 nameof(GetReviews),
-                new { movieId = movieId },
+                new { movieId },
                 result
             );
         }
