@@ -1,8 +1,6 @@
-using System;
-using System.ComponentModel.DataAnnotations;
-using MovieApi.Models;
+using Fillum.Core.Entities;
 
-namespace MovieApi.DTOs;
+namespace Fillum.Core.DTOs;
 
 public class MovieDto
 {

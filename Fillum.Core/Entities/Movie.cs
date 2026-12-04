@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace MovieApi.Models;
+namespace Fillum.Core.Entities;
 
 public class Movie
 {

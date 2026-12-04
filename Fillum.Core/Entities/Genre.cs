@@ -1,6 +1,4 @@
-
-
-namespace MovieApi.Models;
+namespace Fillum.Core.Entities;
 
 public class Genre
 {

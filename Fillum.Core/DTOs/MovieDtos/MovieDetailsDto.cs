@@ -1,9 +1,7 @@
-using System;
-using System.Collections;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 
-namespace MovieApi.DTOs;
+namespace Fillum.Core.DTOs;
 
 public class MovieDetailsDto
 {

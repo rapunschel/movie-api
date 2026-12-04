@@ -2,5 +2,5 @@
   <Project Path="Fillum.API/Fillum.API.csproj" />
   <Project Path="Fillum.Core/Fillum.Core.csproj" />
   <Project Path="Fillum.Data/Fillum.Data.csproj" />
-  <Project Path="MovieApi/MovieApi.csproj" />
+  <Project Path="Fillum.Presentation/Fillum.Presentation.csproj" />
 </Solution>

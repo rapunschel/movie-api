@@ -1,5 +1,4 @@
-
-namespace MovieApi.DTOs;
+namespace Fillum.Core.DTOs;
 
 public class ActorUpdateDto
 {
