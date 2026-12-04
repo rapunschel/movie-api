@@ -31,7 +31,8 @@ public static class Extension
             new() { Name = "Thriller" },
             new() { Name = "Adventure" },
             new() { Name = "Fantasy" },
-            new() { Name = "Animation" }
+            new() { Name = "Animation" },
+            new() {Name = "Documentary"}
         };
 
         // 10 Actors
