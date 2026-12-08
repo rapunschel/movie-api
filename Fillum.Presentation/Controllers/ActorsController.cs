@@ -5,7 +5,7 @@ using System.Linq;
 using Fillum.Data;
 using Fillum.Core.DTOs;
 using Fillum.Core.Entities;
-using Microsoft.EntityFrameworkCore;
+using Fillum.Core.DomainContracts;
 
 namespace Fillum.Presentation.Controllers
 {
@@ -14,10 +14,15 @@ namespace Fillum.Presentation.Controllers
     public class ActorsController : ControllerBase
     {
         private readonly MovieDbContext _context;
+        private readonly IActorRepository _actorRepository;
+        private readonly IMovieRepository _movieRepository;
 
-        public ActorsController(MovieDbContext context)
+
+        public ActorsController(MovieDbContext context, IMovieRepository movieRepository, IActorRepository actorRepository)
         {
             _context = context;
+            _actorRepository = actorRepository;
+            _movieRepository = movieRepository;
         }
 
         // GET: api/actors
@@ -25,14 +30,13 @@ namespace Fillum.Presentation.Controllers
         public async Task<ActionResult<IEnumerable<ActorDto>>> GetActors()
         {
 
-            var actors = await _context.Actors
-                .Select(a => new ActorDto
-                {
-                    Id = a.Id,
-                    Name = a.Name,
-                    BirthYear = a.BirthYear
-                })
-                .ToListAsync();
+            var query = await _actorRepository.GetAllAsync();
+            var actors = query.Select(a => new ActorDto
+            {
+                Id = a.Id,
+                Name = a.Name,
+                BirthYear = a.BirthYear
+            }).ToList();
 
             return Ok(actors);
         }
@@ -41,20 +45,18 @@ namespace Fillum.Presentation.Controllers
         [HttpGet("{id}")]
         public async Task<ActionResult<ActorDto>> GetActor(int id)
         {
-            var actor = await _context.Actors
-                .Where(a => a.Id == id)
-                .Select(a => new ActorDto
-                {
-                    Id = a.Id,
-                    Name = a.Name,
-                    BirthYear = a.BirthYear
-                })
-                .FirstOrDefaultAsync();
+            var entity = await _actorRepository.GetAsync(id);
 
-            if (actor == null)
+            if (entity == null)
             {
                 return NotFound();
             }
+            var actor = new ActorDto
+            {
+                Id = entity.Id,
+                Name = entity.Name,
+                BirthYear = entity.BirthYear
+            };
 
             return Ok(actor);
         }
@@ -63,35 +65,42 @@ namespace Fillum.Presentation.Controllers
         [HttpPost]
         public async Task<ActionResult<ActorDto>> PostActor(ActorCreateDto actorDto)
         {
+
             var actor = new Actor
             {
                 Name = actorDto.Name,
                 BirthYear = actorDto.BirthYear
             };
 
-            _context.Actors.Add(actor);
-            await _context.SaveChangesAsync();
+            await _actorRepository.AddAsync(actor);
+
+            var result = new ActorDto
+            {
+                Id = actor.Id,
+                Name = actor.Name,
+                BirthYear = actor.BirthYear
+            };
 
             return CreatedAtAction(
                 nameof(GetActor),
                 new { id = actor.Id },
-                actorDto
+                result
             );
         }
 
         [HttpPost("~/api/movies/{movieId}/actors/{actorId}")]
         public async Task<IActionResult> AddActorToMovie(int movieId, int actorId)
         {
-            var movie = await _context.Movies.Include(m => m.Actors).FirstOrDefaultAsync(m => m.Id == movieId);
+            var movie = await _movieRepository.GetAsync(movieId, withActors: true);
+
             if (movie == null) return NotFound("Movie not found");
 
-            var actor = await _context.Actors.FirstOrDefaultAsync(a => a.Id == actorId);
+            var actor = await _actorRepository.GetAsync(actorId);
+
             if (actor == null) return NotFound("Actor not found");
 
             if (movie.Actors.Any(a => a.Id == actorId)) return BadRequest("Actor is already in this omovie");
-
-            movie.Actors.Add(actor);
-            await _context.SaveChangesAsync();
+            await _movieRepository.AddActorAsync(movieId, actor);
             return NoContent();
         }
 
@@ -99,7 +108,7 @@ namespace Fillum.Presentation.Controllers
         [HttpPut("{id}")]
         public async Task<IActionResult> PutActor(int id, ActorUpdateDto actorDto)
         {
-            var actor = await _context.Actors.FindAsync(id);
+            var actor = await _actorRepository.GetAsync(id);
             if (actor == null)
             {
                 return NotFound();
@@ -117,16 +126,13 @@ namespace Fillum.Presentation.Controllers
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteActor(int id)
         {
-            var actor = await _context.Actors.FindAsync(id);
+            var actor = await _actorRepository.GetAsync(id);
 
             if (actor == null)
             {
                 return NotFound();
             }
-
-            _context.Actors.Remove(actor);
-            await _context.SaveChangesAsync();
-
+            _actorRepository.Remove(actor);
             return NoContent();
         }
     }

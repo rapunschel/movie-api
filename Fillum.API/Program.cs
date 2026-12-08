@@ -7,6 +7,8 @@ using DotNetEnv;
 using Fillum.Data;
 using Fillum.Data.Extensions;
 using System.IO;
+using Fillum.Core.DomainContracts;
+using Fillum.Data.Repositories;
 
 var builder = WebApplication.CreateBuilder(args);
 Env.Load(Path.GetFullPath("../.env"));
@@ -23,6 +25,8 @@ builder.Services.AddDbContext<MovieDbContext>(options =>
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
 builder.Services.AddControllers();
+builder.Services.AddScoped<IActorRepository, ActorRepository>();
+builder.Services.AddScoped<IMovieRepository, MovieRepository>();
 
 
 var app = builder.Build();

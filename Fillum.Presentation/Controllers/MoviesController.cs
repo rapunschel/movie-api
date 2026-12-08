@@ -1,7 +1,7 @@
-using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using Fillum.Core.DomainContracts;
 using Fillum.Core.DTOs;
 using Fillum.Core.Entities;
 using Fillum.Data;
@@ -15,47 +15,32 @@ namespace Fillum.Presentation.Controllers
     public class MoviesController : ControllerBase
     {
         private readonly MovieDbContext _context;
+        private readonly IMovieRepository _movieRepository;
 
-        public MoviesController(MovieDbContext context)
+        public MoviesController(MovieDbContext context, IMovieRepository movieRepository)
         {
             _context = context;
+            _movieRepository = movieRepository;
+
         }
 
         // GET: api/Movies?genre=Drama&year=2022
-#nullable enable
         [HttpGet]
         public async Task<ActionResult<IEnumerable<MovieDto>>> GetMovies(
-            [FromQuery] string? genre,
-            [FromQuery] int? year,
-            [FromQuery] string? actor)
+            [FromQuery] string genre = "",
+            [FromQuery] int? year = null,
+            [FromQuery] string actor = "")
         {
-            var query = _context.Movies.AsQueryable();
-
-            if (!string.IsNullOrEmpty(genre))
-            {
-                query = query.Where(m => m.Genre.Name == genre);
-            }
-
-            if (year.HasValue)
-            {
-                query = query.Where(m => m.Year == year.Value);
-            }
-
-            if (!string.IsNullOrEmpty(actor))
-            {
-                query = query.Where(m => m.Actors.Any(a => a.Name == actor));
-            }
-
-            var movies = await query.Select(m => new MovieDto
+            var movies = (await _movieRepository.GetAllAsync(year, genre, actor)).Select(m => new MovieDto
             {
                 Id = m.Id,
                 Title = m.Title,
                 Year = m.Year,
                 Genre = m.Genre,
                 Duration = m.Duration
-            }).ToListAsync();
+            }).ToList();
 
-            return Ok(movies);
+            return Ok();
         }
 
         // GET: api/Movies/5
@@ -64,13 +49,7 @@ namespace Fillum.Presentation.Controllers
             int id,
             [FromQuery] bool withactors = false)
         {
-            var query = _context.Movies.Include(m => m.Genre).AsQueryable();
-            if (withactors)
-            {
-                query = query.Include(m => m.Actors);
-            }
-
-            var movie = await query.FirstOrDefaultAsync(m => m.Id == id);
+            var movie = await _movieRepository.GetAsync(id, withActors: withactors);
 
             if (movie == null)
             {
@@ -108,11 +87,8 @@ namespace Fillum.Presentation.Controllers
         [HttpGet("{id}/details")]
         public async Task<IActionResult> GetDetails(int id)
         {
-            var movie = await _context.Movies
-                                .Include(m => m.Reviews)
-                                .Include(m => m.Actors)
-                                .Include(m => m.Details)
-                                .FirstOrDefaultAsync(m => m.Id == id);
+            var movie = await _movieRepository.GetDetailsAsync(id);
+
             if (movie == null) return NotFound();
 
             var details = new MovieDetailsDto
