@@ -28,7 +28,7 @@ public class MovieRepository : IMovieRepository
 
     public async Task<IEnumerable<Movie>> GetAllAsync(int? year, string genre, string actor)
     {
-        var query = _context.Movies.AsQueryable();
+        var query = _context.Movies.Include(m => m.Genre).AsQueryable();
 
         if (!string.IsNullOrEmpty(genre))
         {
@@ -44,7 +44,7 @@ public class MovieRepository : IMovieRepository
         {
             query = query.Where(m => m.Actors.Any(a => a.Name == actor));
         }
-        return await _context.Movies.ToListAsync();
+        return await query.ToListAsync();
     }
 
     public async Task<Movie?> GetDetailsAsync(int id)
