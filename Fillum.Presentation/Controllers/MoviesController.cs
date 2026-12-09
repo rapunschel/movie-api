@@ -40,7 +40,7 @@ namespace Fillum.Presentation.Controllers
                 Duration = m.Duration
             }).ToList();
 
-            return Ok();
+            return Ok(movies);
         }
 
         // GET: api/Movies/5
@@ -163,7 +163,7 @@ namespace Fillum.Presentation.Controllers
                 Title = dto.Title,
                 Year = dto.Year,
                 Genre = genre,
-                Duration = dto.Duration
+                Duration = dto.Duration,
             };
 
             _context.Movies.Add(movie);
