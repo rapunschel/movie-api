@@ -5,6 +5,7 @@ using Fillum.Data;
 using Fillum.Core.DTOs;
 using Fillum.Core.Entities;
 using Microsoft.EntityFrameworkCore;
+using Fillum.Core.DomainContracts;
 
 namespace Fillum.Presentation.Controllers
 {
@@ -13,10 +14,13 @@ namespace Fillum.Presentation.Controllers
     public class ReviewsController : ControllerBase
     {
         private readonly MovieDbContext _context;
+        private readonly IReviewRepository _reviewRepository;
 
-        public ReviewsController(MovieDbContext context)
+
+        public ReviewsController(MovieDbContext context, IReviewRepository reviewRepository)
         {
             _context = context;
+            _reviewRepository = reviewRepository;
         }
 
         // GET: api/movies/{movieId}/reviews
