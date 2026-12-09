@@ -2,7 +2,6 @@ using Microsoft.AspNetCore.Mvc;
 using System.Threading.Tasks;
 using System.Collections.Generic;
 using System.Linq;
-using Fillum.Data;
 using Fillum.Core.DTOs;
 using Fillum.Core.Entities;
 using Fillum.Core.DomainContracts;
@@ -13,16 +12,12 @@ namespace Fillum.Presentation.Controllers
     [ApiController]
     public class ActorsController : ControllerBase
     {
-        private readonly MovieDbContext _context;
-        private readonly IActorRepository _actorRepository;
-        private readonly IMovieRepository _movieRepository;
 
+        private readonly IUnitOfWork _unitOfWork;
 
-        public ActorsController(MovieDbContext context, IMovieRepository movieRepository, IActorRepository actorRepository)
+        public ActorsController(IUnitOfWork unitOfWork)
         {
-            _context = context;
-            _actorRepository = actorRepository;
-            _movieRepository = movieRepository;
+            _unitOfWork = unitOfWork;
         }
 
         // GET: api/actors
@@ -30,7 +25,7 @@ namespace Fillum.Presentation.Controllers
         public async Task<ActionResult<IEnumerable<ActorDto>>> GetActors()
         {
 
-            var query = await _actorRepository.GetAllAsync();
+            var query = await _unitOfWork.Actors.GetAllAsync();
             var actors = query.Select(a => new ActorDto
             {
                 Id = a.Id,
@@ -45,7 +40,7 @@ namespace Fillum.Presentation.Controllers
         [HttpGet("{id}")]
         public async Task<ActionResult<ActorDto>> GetActor(int id)
         {
-            var entity = await _actorRepository.GetAsync(id);
+            var entity = await _unitOfWork.Actors.GetAsync(id);
 
             if (entity == null)
             {
@@ -72,7 +67,7 @@ namespace Fillum.Presentation.Controllers
                 BirthYear = actorDto.BirthYear
             };
 
-            await _actorRepository.AddAsync(actor);
+            await _unitOfWork.Actors.AddAsync(actor);
 
             var result = new ActorDto
             {
@@ -91,16 +86,20 @@ namespace Fillum.Presentation.Controllers
         [HttpPost("~/api/movies/{movieId}/actors/{actorId}")]
         public async Task<IActionResult> AddActorToMovie(int movieId, int actorId)
         {
-            var movie = await _movieRepository.GetAsync(movieId, withActors: true);
+            var movie = await _unitOfWork.Movies.GetAsync(movieId, withActors: true);
 
             if (movie == null) return NotFound("Movie not found");
 
-            var actor = await _actorRepository.GetAsync(actorId);
+            var actor = await _unitOfWork.Actors.GetAsync(actorId);
 
             if (actor == null) return NotFound("Actor not found");
 
             if (movie.Actors.Any(a => a.Id == actorId)) return BadRequest("Actor is already in this omovie");
-            await _movieRepository.AddActorAsync(movieId, actor);
+
+            movie.Actors.Add(actor);
+            await _unitOfWork.CompleteAsync();
+
+
             return NoContent();
         }
 
@@ -108,7 +107,7 @@ namespace Fillum.Presentation.Controllers
         [HttpPut("{id}")]
         public async Task<IActionResult> PutActor(int id, ActorUpdateDto actorDto)
         {
-            var actor = await _actorRepository.GetAsync(id);
+            var actor = await _unitOfWork.Actors.GetAsync(id);
             if (actor == null)
             {
                 return NotFound();
@@ -117,7 +116,7 @@ namespace Fillum.Presentation.Controllers
             actor.Name = actorDto.Name;
             actor.BirthYear = actorDto.BirthYear;
 
-            await _context.SaveChangesAsync();
+            await _unitOfWork.CompleteAsync();
 
             return NoContent();
         }
@@ -126,13 +125,13 @@ namespace Fillum.Presentation.Controllers
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteActor(int id)
         {
-            var actor = await _actorRepository.GetAsync(id);
+            var actor = await _unitOfWork.Actors.GetAsync(id);
 
             if (actor == null)
             {
                 return NotFound();
             }
-            _actorRepository.Remove(actor);
+            _unitOfWork.Actors.Remove(actor);
             return NoContent();
         }
     }

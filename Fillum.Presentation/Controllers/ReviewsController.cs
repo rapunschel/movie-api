@@ -1,10 +1,8 @@
 using Microsoft.AspNetCore.Mvc;
 using System.Threading.Tasks;
 using System.Linq;
-using Fillum.Data;
 using Fillum.Core.DTOs;
 using Fillum.Core.Entities;
-using Microsoft.EntityFrameworkCore;
 using Fillum.Core.DomainContracts;
 
 namespace Fillum.Presentation.Controllers
@@ -13,30 +11,26 @@ namespace Fillum.Presentation.Controllers
     [ApiController]
     public class ReviewsController : ControllerBase
     {
-        private readonly MovieDbContext _context;
-        private readonly IReviewRepository _reviewRepository;
+        private readonly IUnitOfWork _unitOfWork;
 
 
-        public ReviewsController(MovieDbContext context, IReviewRepository reviewRepository)
+        public ReviewsController(IUnitOfWork unitOfWork)
         {
-            _context = context;
-            _reviewRepository = reviewRepository;
+            _unitOfWork = unitOfWork;
         }
 
         // GET: api/movies/{movieId}/reviews
         [HttpGet("~/api/movies/{movieId}/reviews")]
         public async Task<IActionResult> GetReviews(int movieId)
         {
-            var movieExists = await _context.Movies
-                .AnyAsync(m => m.Id == movieId);
+            var movieExists = await _unitOfWork.Movies.AnyAsync(movieId);
 
             if (!movieExists)
             {
                 return NotFound("Movie not found.");
             }
 
-            var reviews = await _context.Reviews
-                .Where(r => r.Id == movieId)
+            var reviews = (await _unitOfWork.Reviews.GetAllByMovieIdAsync(movieId))
                 .Select(r => new ReviewDto
                 {
                     Id = r.Id,
@@ -44,7 +38,7 @@ namespace Fillum.Presentation.Controllers
                     Comment = r.Comment,
                     Rating = r.Rating
                 })
-                .ToListAsync();
+                .ToList();
 
             return Ok(reviews);
         }
@@ -53,7 +47,7 @@ namespace Fillum.Presentation.Controllers
         [HttpPost("~/api/movies/{movieId}/reviews")]
         public async Task<IActionResult> PostReview(int movieId, ReviewCreateDto reviewDto)
         {
-            var movie = await _context.Movies.FindAsync(movieId);
+            var movie = await _unitOfWork.Movies.GetAsync(movieId, false);
 
             if (movie == null)
             {
@@ -68,8 +62,8 @@ namespace Fillum.Presentation.Controllers
                 movie = movie
             };
 
-            _context.Reviews.Add(review);
-            await _context.SaveChangesAsync();
+            _unitOfWork.Reviews.Add(review);
+            await _unitOfWork.CompleteAsync();
 
             var result = new ReviewDto
             {
@@ -90,15 +84,15 @@ namespace Fillum.Presentation.Controllers
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteReview(int id)
         {
-            var review = await _context.Reviews.FindAsync(id);
+            var review = await _unitOfWork.Reviews.GetAsync(id);
 
             if (review == null)
             {
                 return NotFound();
             }
 
-            _context.Reviews.Remove(review);
-            await _context.SaveChangesAsync();
+            _unitOfWork.Reviews.Remove(review);
+            await _unitOfWork.CompleteAsync();
 
             return NoContent();
         }

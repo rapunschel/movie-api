@@ -1,7 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
-    <ProjectReference Include="..\Fillum.Data\Fillum.Data.csproj" />
-      <PackageReference Include="Microsoft.EntityFrameworkCore" Version="10.0.15" />
+    <ProjectReference Include="..\Fillum.Core\Fillum.Core.csproj" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore" Version="10.0.15" />
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+
 
   </ItemGroup>
 

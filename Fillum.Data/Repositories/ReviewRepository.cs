@@ -26,6 +26,7 @@ public class ReviewRepository : IReviewRepository
         return await _context.Reviews.AnyAsync(r => r.Id == id);
     }
 
+
     public async Task<IEnumerable<Review>> GetAllByMovieIdAsync(int movieId)
     {
         var movie = await _context.Movies

@@ -10,14 +10,16 @@ public class UnitOfWork : IUnitOfWork
     public IMovieRepository Movies { get; }
     public IActorRepository Actors { get; }
     public IReviewRepository Reviews { get; }
+    public IGenreRepository Genres { get; }
+
 
     public UnitOfWork(MovieDbContext context)
     {
         _context = context;
-
         Movies = new MovieRepository(context);
         Actors = new ActorRepository(context);
         Reviews = new ReviewRepository(context);
+        Genres = new GenreRepository(context);
     }
 
     public async Task CompleteAsync()

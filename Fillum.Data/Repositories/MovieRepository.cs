@@ -81,11 +81,4 @@ public class MovieRepository : IMovieRepository
         _context.Movies.Update(movie);
     }
 
-    public async Task AddActorAsync(int id, Actor actor)
-    {
-        var movie = await GetAsync(id);
-        if (movie == null) return;
-        movie.Actors.Add(actor);
-        await _context.SaveChangesAsync();
-    }
 }

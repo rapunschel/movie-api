@@ -4,9 +4,7 @@ using System.Threading.Tasks;
 using Fillum.Core.DomainContracts;
 using Fillum.Core.DTOs;
 using Fillum.Core.Entities;
-using Fillum.Data;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 
 namespace Fillum.Presentation.Controllers
 {
@@ -14,13 +12,11 @@ namespace Fillum.Presentation.Controllers
     [ApiController]
     public class MoviesController : ControllerBase
     {
-        private readonly MovieDbContext _context;
-        private readonly IMovieRepository _movieRepository;
+        private readonly IUnitOfWork _unitOfWork;
 
-        public MoviesController(MovieDbContext context, IMovieRepository movieRepository)
+        public MoviesController(IUnitOfWork unitOfWork)
         {
-            _context = context;
-            _movieRepository = movieRepository;
+            _unitOfWork = unitOfWork;
 
         }
 
@@ -31,7 +27,7 @@ namespace Fillum.Presentation.Controllers
             [FromQuery] int? year = null,
             [FromQuery] string actor = "")
         {
-            var movies = (await _movieRepository.GetAllAsync(year, genre, actor)).Select(m => new MovieDto
+            var movies = (await _unitOfWork.Movies.GetAllAsync(year, genre, actor)).Select(m => new MovieDto
             {
                 Id = m.Id,
                 Title = m.Title,
@@ -49,7 +45,7 @@ namespace Fillum.Presentation.Controllers
             int id,
             [FromQuery] bool withactors = false)
         {
-            var movie = await _movieRepository.GetAsync(id, withActors: withactors);
+            var movie = await _unitOfWork.Movies.GetAsync(id, withActors: withactors);
 
             if (movie == null)
             {
@@ -87,7 +83,7 @@ namespace Fillum.Presentation.Controllers
         [HttpGet("{id}/details")]
         public async Task<IActionResult> GetDetails(int id)
         {
-            var movie = await _movieRepository.GetDetailsAsync(id);
+            var movie = await _unitOfWork.Movies.GetDetailsAsync(id);
 
             if (movie == null) return NotFound();
 
@@ -120,15 +116,14 @@ namespace Fillum.Presentation.Controllers
         [HttpPut("{id}")]
         public async Task<IActionResult> PutMovie(int id, MovieUpdateDto dto)
         {
-            var movie = await _context.Movies.FindAsync(id);
+            var movie = await _unitOfWork.Movies.GetAsync(id, withActors: false);
 
             if (movie == null)
             {
                 return NotFound();
             }
 
-            var genre = await _context.Genres.FirstOrDefaultAsync(g => g.Name.ToLower() == dto.Genre.ToLower());
-
+            var genre = await _unitOfWork.Genres.GetByNameAsync(dto.Genre);
             if (genre == null)
             {
                 return BadRequest("Genre does not exist.");
@@ -139,7 +134,7 @@ namespace Fillum.Presentation.Controllers
             movie.Genre = genre;
             movie.Duration = dto.Duration;
 
-            await _context.SaveChangesAsync();
+            await _unitOfWork.CompleteAsync();
 
             return NoContent();
         }
@@ -151,7 +146,7 @@ namespace Fillum.Presentation.Controllers
         [HttpPost]
         public async Task<IActionResult> PostMovie(MovieCreateDto dto)
         {
-            var genre = await _context.Genres.FirstOrDefaultAsync(g => g.Name == dto.Genre);
+            var genre = await _unitOfWork.Genres.GetByNameAsync(dto.Genre);
 
             if (genre == null)
             {
@@ -166,8 +161,8 @@ namespace Fillum.Presentation.Controllers
                 Duration = dto.Duration,
             };
 
-            _context.Movies.Add(movie);
-            await _context.SaveChangesAsync();
+            _unitOfWork.Movies.Add(movie);
+            await _unitOfWork.CompleteAsync();
 
             return CreatedAtAction(
                 nameof(GetMovie),
@@ -179,14 +174,14 @@ namespace Fillum.Presentation.Controllers
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteMovie(int id)
         {
-            var movie = await _context.Movies.FindAsync(id);
+            var movie = await _unitOfWork.Movies.GetAsync(id, false);
             if (movie == null)
             {
                 return NotFound();
             }
 
-            _context.Movies.Remove(movie);
-            await _context.SaveChangesAsync();
+            _unitOfWork.Movies.Remove(movie);
+            await _unitOfWork.CompleteAsync();
 
             return NoContent();
         }
