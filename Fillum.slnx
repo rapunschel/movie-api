@@ -3,4 +3,5 @@
   <Project Path="Fillum.Core/Fillum.Core.csproj" />
   <Project Path="Fillum.Data/Fillum.Data.csproj" />
   <Project Path="Fillum.Presentation/Fillum.Presentation.csproj" />
+  <Project Path="Fillum.Service.Contracts/Fillum.Service.Contracts.csproj" />
 </Solution>
