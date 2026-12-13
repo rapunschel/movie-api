@@ -2,7 +2,7 @@ using System;
 using System.ComponentModel.DataAnnotations;
 
 
-namespace Fillum.Core.DTOs;
+namespace Fillum.Core.DTOs.MovieDtos;
 
 public class MovieUpdateDto
 {

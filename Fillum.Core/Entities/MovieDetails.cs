@@ -5,7 +5,7 @@ namespace Fillum.Core.Entities;
 public class MovieDetails
 {
     public int Id { get; set; }
-    public string Synopsis { get; set; } = string.Empty;
-    public string Language { get; set; } = string.Empty;
-    public double Budget { get; set; } = 0;
+    public required string Synopsis { get; set; }
+    public required string Language { get; set; }
+    public required double Budget { get; set; }
 }

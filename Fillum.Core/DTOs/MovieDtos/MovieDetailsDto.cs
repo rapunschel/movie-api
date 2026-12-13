@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 
-namespace Fillum.Core.DTOs;
+namespace Fillum.Core.DTOs.MovieDtos;
 
 public class MovieDetailsDto
 {
@@ -9,10 +9,10 @@ public class MovieDetailsDto
 
     [Required]
     [StringLength(1000, MinimumLength = 1)]
-    public string Synopsis { get; set; }
+    public required string Synopsis { get; set; }
     [Required]
 
-    public string Language { get; set; }
+    public required string Language { get; set; }
     [Required]
     public double Budget { get; set; }
 

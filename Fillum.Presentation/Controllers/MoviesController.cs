@@ -3,6 +3,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using Fillum.Core.DomainContracts;
 using Fillum.Core.DTOs;
+using Fillum.Core.DTOs.MovieDtos;
 using Fillum.Core.Entities;
 using Microsoft.AspNetCore.Mvc;
 
@@ -146,19 +147,26 @@ namespace Fillum.Presentation.Controllers
         [HttpPost]
         public async Task<IActionResult> PostMovie(MovieCreateDto dto)
         {
-            var genre = await _unitOfWork.Genres.GetByNameAsync(dto.Genre);
+            var genre = await _unitOfWork.Genres.GetByNameAsync(dto.Genre!);
 
             if (genre == null)
             {
                 return BadRequest("Genre does not exist.");
             }
 
+
             var movie = new Movie
             {
-                Title = dto.Title,
+                Title = dto.Title!,
                 Year = dto.Year,
                 Genre = genre,
                 Duration = dto.Duration,
+                Details = new MovieDetails
+                {
+                    Synopsis = dto.Details!.Synopsis,
+                    Language = dto.Details.Language,
+                    Budget = dto.Details.Budget
+                }
             };
 
             _unitOfWork.Movies.Add(movie);
