@@ -1,10 +1,9 @@
 using Microsoft.AspNetCore.Mvc;
 using System.Threading.Tasks;
 using System.Collections.Generic;
-using System.Linq;
 using Fillum.Core.DTOs;
-using Fillum.Core.Entities;
-using Fillum.Core.DomainContracts;
+using Fillum.Service.Contracts;
+using System;
 
 namespace Fillum.Presentation.Controllers
 {
@@ -13,26 +12,18 @@ namespace Fillum.Presentation.Controllers
     public class ActorsController : ControllerBase
     {
 
-        private readonly IUnitOfWork _unitOfWork;
+        private readonly IServiceManager _manager;
 
-        public ActorsController(IUnitOfWork unitOfWork)
+        public ActorsController(IServiceManager manager)
         {
-            _unitOfWork = unitOfWork;
+            _manager = manager;
         }
 
         // GET: api/actors
         [HttpGet]
         public async Task<ActionResult<IEnumerable<ActorDto>>> GetActors()
         {
-
-            var query = await _unitOfWork.Actors.GetAllAsync();
-            var actors = query.Select(a => new ActorDto
-            {
-                Id = a.Id,
-                Name = a.Name,
-                BirthYear = a.BirthYear
-            }).ToList();
-
+            var actors = await _manager.ActorService.GetAllAsync();
             return Ok(actors);
         }
 
@@ -40,19 +31,8 @@ namespace Fillum.Presentation.Controllers
         [HttpGet("{id}")]
         public async Task<ActionResult<ActorDto>> GetActor(int id)
         {
-            var entity = await _unitOfWork.Actors.GetAsync(id);
-
-            if (entity == null)
-            {
-                return NotFound();
-            }
-            var actor = new ActorDto
-            {
-                Id = entity.Id,
-                Name = entity.Name,
-                BirthYear = entity.BirthYear
-            };
-
+            var actor = await _manager.ActorService.GetAsync(id);
+            if (actor == null) return NotFound();
             return Ok(actor);
         }
 
@@ -61,63 +41,39 @@ namespace Fillum.Presentation.Controllers
         public async Task<ActionResult<ActorDto>> PostActor(ActorCreateDto actorDto)
         {
 
-            var actor = new Actor
-            {
-                Name = actorDto.Name,
-                BirthYear = actorDto.BirthYear
-            };
-
-            await _unitOfWork.Actors.AddAsync(actor);
-
-            var result = new ActorDto
-            {
-                Id = actor.Id,
-                Name = actor.Name,
-                BirthYear = actor.BirthYear
-            };
+            var actor = await _manager.ActorService.CreateAsync(actorDto);
 
             return CreatedAtAction(
                 nameof(GetActor),
                 new { id = actor.Id },
-                result
+                actor
             );
         }
 
         [HttpPost("~/api/movies/{movieId}/actors/{actorId}")]
         public async Task<IActionResult> AddActorToMovie(int movieId, int actorId)
         {
-            var movie = await _unitOfWork.Movies.GetAsync(movieId, withActors: true);
+            try
+            {
+                await _manager.ActorService.AddActorToMovieAsync(movieId, actorId);
+                return NoContent();
+            }
+            catch (KeyNotFoundException ex)
+            {
+                return NotFound(ex.Message);
+            }
+            catch (InvalidOperationException ex)
+            {
+                return NotFound(ex.Message);
+            }
 
-            if (movie == null) return NotFound("Movie not found");
-
-            var actor = await _unitOfWork.Actors.GetAsync(actorId);
-
-            if (actor == null) return NotFound("Actor not found");
-
-            if (movie.Actors.Any(a => a.Id == actorId)) return BadRequest("Actor is already in this omovie");
-
-            movie.Actors.Add(actor);
-            await _unitOfWork.CompleteAsync();
-
-
-            return NoContent();
         }
 
         // PUT: api/actors/5
         [HttpPut("{id}")]
         public async Task<IActionResult> PutActor(int id, ActorUpdateDto actorDto)
         {
-            var actor = await _unitOfWork.Actors.GetAsync(id);
-            if (actor == null)
-            {
-                return NotFound();
-            }
-
-            actor.Name = actorDto.Name;
-            actor.BirthYear = actorDto.BirthYear;
-
-            await _unitOfWork.CompleteAsync();
-
+            await _manager.ActorService.UpdateAsync(id, actorDto);
             return NoContent();
         }
 
@@ -125,14 +81,15 @@ namespace Fillum.Presentation.Controllers
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteActor(int id)
         {
-            var actor = await _unitOfWork.Actors.GetAsync(id);
-
-            if (actor == null)
+            try
             {
-                return NotFound();
+                await _manager.ActorService.DeleteAsync(id);
+                return NoContent();
             }
-            _unitOfWork.Actors.Remove(actor);
-            return NoContent();
+            catch (KeyNotFoundException ex)
+            {
+                return NotFound(ex.Message);
+            }
         }
     }
 }

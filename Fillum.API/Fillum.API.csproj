@@ -22,6 +22,7 @@
   <ItemGroup>
     <ProjectReference Include="..\Fillum.Data\Fillum.Data.csproj" />
     <ProjectReference Include="..\Fillum.Presentation\Fillum.Presentation.csproj" />
+    <ProjectReference Include="..\Fillum.Services\Fillum.Services.csproj" />
   </ItemGroup>
 
 </Project>

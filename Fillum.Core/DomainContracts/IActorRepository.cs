@@ -13,6 +13,4 @@ public interface IActorRepository
     Task AddAsync(Actor actor);
     void Update(Actor actor);
     void Remove(Actor actor);
-
-    Task<bool> AddActorToMovieAsync(int movieId, int actorId);
 }

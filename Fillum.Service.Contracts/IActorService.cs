@@ -9,7 +9,7 @@ public interface IActorService
     Task<IEnumerable<ActorDto>> GetAllAsync();
     Task<ActorDto?> GetAsync(int id);
 
-    Task CreateAsync(ActorCreateDto dto);
+    Task<ActorDto> CreateAsync(ActorCreateDto dto);
     Task UpdateAsync(int id, ActorUpdateDto dto);
     Task DeleteAsync(int id);
 

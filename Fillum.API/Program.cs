@@ -9,6 +9,8 @@ using Fillum.Data.Extensions;
 using System.IO;
 using Fillum.Core.DomainContracts;
 using Fillum.Data.Repositories;
+using Fillum.Service.Contracts;
+using Fillum.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 Env.Load(Path.GetFullPath("../.env"));
@@ -26,6 +28,8 @@ builder.Services.AddDbContext<MovieDbContext>(options =>
 builder.Services.AddOpenApi();
 builder.Services.AddControllers();
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
+builder.Services.AddScoped<IServiceManager, ServiceManager>();
+
 
 
 

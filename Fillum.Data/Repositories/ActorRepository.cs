@@ -22,18 +22,11 @@ public class ActorRepository : IActorRepository
     public async Task AddAsync(Actor actor)
     {
         _context.Actors.Add(actor);
-        await _context.SaveChangesAsync();
-
     }
 
-    public Task<bool> AddActorToMovieAsync(int movieId, int actorId)
+    public async Task<bool> AnyAsync(int id)
     {
-        throw new System.NotImplementedException();
-    }
-
-    public Task<bool> AnyAsync(int id)
-    {
-        throw new System.NotImplementedException();
+        return await _context.Actors.AnyAsync(a => a.Id == id);
     }
 
     public async Task<IEnumerable<Actor>> GetAllAsync()
@@ -50,8 +43,6 @@ public class ActorRepository : IActorRepository
     public async void Remove(Actor actor)
     {
         _context.Actors.Remove(actor);
-        await _context.SaveChangesAsync();
-
     }
 
     public void Update(Actor actor)
