@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using System.Threading.Tasks;
-using Fillum.Core.DTOs;
 using Fillum.Core.DTOs.GenreDtos;
 
 namespace Fillum.Service.Contracts;
