@@ -101,17 +101,13 @@ public class ActorService : IActorService
             Id = actor.Id,
             Name = actor.Name,
             BirthYear = actor.BirthYear
-        }; ;
+        };
     }
 
 
     public async Task DeleteAsync(int id)
     {
-        var actor = await _unitOfWork.Actors.GetAsync(id);
-
-        if (actor == null)
-            throw new KeyNotFoundException("Actor not found.");
-
+        var actor = await _unitOfWork.Actors.GetAsync(id) ?? throw new KeyNotFoundException("Actor not found.");
         _unitOfWork.Actors.Remove(actor);
         await _unitOfWork.CompleteAsync();
     }
