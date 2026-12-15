@@ -1,77 +1,45 @@
 using Microsoft.AspNetCore.Mvc;
 using System.Threading.Tasks;
-using System.Linq;
 using Fillum.Core.DTOs;
-using Fillum.Core.Entities;
-using Fillum.Core.DomainContracts;
+using Fillum.Service.Contracts;
+using System.Collections.Generic;
 
-namespace Fillum.Presentation.Controllers
+namespace Fillum.Presentation.Controllers;
+
+[Route("api/[controller]")]
+[ApiController]
+public class ReviewsController : ControllerBase
 {
-    [Route("api/[controller]")]
-    [ApiController]
-    public class ReviewsController : ControllerBase
+    private readonly IServiceManager _manager;
+
+
+    public ReviewsController(IServiceManager manager)
     {
-        private readonly IUnitOfWork _unitOfWork;
+        _manager = manager;
+    }
 
-
-        public ReviewsController(IUnitOfWork unitOfWork)
+    // GET: api/movies/{movieId}/reviews
+    [HttpGet("~/api/movies/{movieId}/reviews")]
+    public async Task<IActionResult> GetReviews(int movieId)
+    {
+        try
         {
-            _unitOfWork = unitOfWork;
-        }
-
-        // GET: api/movies/{movieId}/reviews
-        [HttpGet("~/api/movies/{movieId}/reviews")]
-        public async Task<IActionResult> GetReviews(int movieId)
-        {
-            var movieExists = await _unitOfWork.Movies.AnyAsync(movieId);
-
-            if (!movieExists)
-            {
-                return NotFound("Movie not found.");
-            }
-
-            var reviews = (await _unitOfWork.Reviews.GetAllByMovieIdAsync(movieId))
-                .Select(r => new ReviewDto
-                {
-                    Id = r.Id,
-                    ReviewerName = r.ReviewerName,
-                    Comment = r.Comment,
-                    Rating = r.Rating
-                })
-                .ToList();
-
+            var reviews = await _manager.ReviewService.GetAllByMovieIdAsync(movieId);
             return Ok(reviews);
         }
-
-        // POST: api/movies/{movieId}/reviews
-        [HttpPost("~/api/movies/{movieId}/reviews")]
-        public async Task<IActionResult> PostReview(int movieId, ReviewCreateDto reviewDto)
+        catch (KeyNotFoundException ex)
         {
-            var movie = await _unitOfWork.Movies.GetAsync(movieId, false);
+            return NotFound(ex.Message);
+        }
+    }
 
-            if (movie == null)
-            {
-                return NotFound("Movie not found.");
-            }
-
-            var review = new Review
-            {
-                ReviewerName = reviewDto.ReviewerName,
-                Comment = reviewDto.Comment,
-                Rating = reviewDto.Rating,
-                Movie = movie
-            };
-
-            _unitOfWork.Reviews.Add(review);
-            await _unitOfWork.CompleteAsync();
-
-            var result = new ReviewDto
-            {
-                Id = review.Id,
-                ReviewerName = review.ReviewerName,
-                Comment = review.Comment,
-                Rating = review.Rating
-            };
+    // POST: api/movies/{movieId}/reviews
+    [HttpPost("~/api/movies/{movieId}/reviews")]
+    public async Task<IActionResult> PostReview(int movieId, ReviewCreateDto reviewDto)
+    {
+        try
+        {
+            var result = await _manager.ReviewService.CreateAsync(movieId, reviewDto);
 
             return CreatedAtAction(
                 nameof(GetReviews),
@@ -79,22 +47,24 @@ namespace Fillum.Presentation.Controllers
                 result
             );
         }
-
-        // DELETE: api/reviews/{id}
-        [HttpDelete("{id}")]
-        public async Task<IActionResult> DeleteReview(int id)
+        catch (KeyNotFoundException ex)
         {
-            var review = await _unitOfWork.Reviews.GetAsync(id);
+            return NotFound(ex.Message);
+        }
+    }
 
-            if (review == null)
-            {
-                return NotFound();
-            }
-
-            _unitOfWork.Reviews.Remove(review);
-            await _unitOfWork.CompleteAsync();
-
+    // DELETE: api/reviews/{id}
+    [HttpDelete("{id}")]
+    public async Task<IActionResult> DeleteReview(int id)
+    {
+        try
+        {
+            await _manager.ReviewService.DeleteAsync(id);
             return NoContent();
+        }
+        catch (KeyNotFoundException ex)
+        {
+            return NotFound(ex.Message);
         }
     }
 }

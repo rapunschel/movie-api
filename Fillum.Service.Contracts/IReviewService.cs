@@ -6,8 +6,7 @@ namespace Fillum.Service.Contracts;
 public interface IReviewService
 {
     Task<IEnumerable<ReviewDto>> GetAllByMovieIdAsync(int movieId);
-    Task<ReviewDto?> GetAsync(int id);
 
-    Task CreateAsync(ReviewCreateDto dto);
+    Task<ReviewDto> CreateAsync(int movieId, ReviewCreateDto dto);
     Task DeleteAsync(int id);
 }
