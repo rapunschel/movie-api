@@ -1,10 +1,8 @@
+using System;
 using System.Collections.Generic;
-using System.Linq;
 using System.Threading.Tasks;
-using Fillum.Core.DomainContracts;
-using Fillum.Core.DTOs;
 using Fillum.Core.DTOs.MovieDtos;
-using Fillum.Core.Entities;
+using Fillum.Service.Contracts;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Fillum.Presentation.Controllers
@@ -13,29 +11,21 @@ namespace Fillum.Presentation.Controllers
     [ApiController]
     public class MoviesController : ControllerBase
     {
-        private readonly IUnitOfWork _unitOfWork;
+        private readonly IServiceManager _manager;
 
-        public MoviesController(IUnitOfWork unitOfWork)
+        public MoviesController(IServiceManager manager)
         {
-            _unitOfWork = unitOfWork;
-
+            _manager = manager;
         }
 
         // GET: api/Movies?genre=Drama&year=2022
         [HttpGet]
         public async Task<ActionResult<IEnumerable<MovieDto>>> GetMovies(
             [FromQuery] string genre = "",
-            [FromQuery] int? year = null,
+            [FromQuery] int year = 0,
             [FromQuery] string actor = "")
         {
-            var movies = (await _unitOfWork.Movies.GetAllAsync(year, genre, actor)).Select(m => new MovieDto
-            {
-                Id = m.Id,
-                Title = m.Title,
-                Year = m.Year,
-                Genre = m.Genre,
-                Duration = m.Duration
-            }).ToList();
+            var movies = await _manager.MovieService.GetAllAsync(genre, year, actor);
 
             return Ok(movies);
         }
@@ -46,36 +36,9 @@ namespace Fillum.Presentation.Controllers
             int id,
             [FromQuery] bool withactors = false)
         {
-            var movie = await _unitOfWork.Movies.GetAsync(id, withActors: withactors);
+            var movieDto = await _manager.MovieService.GetAsync(id, withactors);
 
-            if (movie == null)
-            {
-                return NotFound();
-            }
-
-            var movieDto = new MovieDto
-            {
-                Id = movie.Id,
-                Title = movie.Title,
-                Year = movie.Year,
-                Genre = movie.Genre,
-                Duration = movie.Duration
-            };
-
-            if (withactors)
-            {
-                return Ok(new
-                {
-                    Movie = movieDto,
-                    Actors = movie.Actors.Select(a => new ActorDto
-                    {
-                        Id = a.Id,
-                        Name = a.Name,
-                        BirthYear = a.BirthYear
-                    }).ToList()
-                });
-            }
-
+            if (movieDto == null) return NotFound();
             return Ok(movieDto);
         }
 
@@ -84,31 +47,10 @@ namespace Fillum.Presentation.Controllers
         [HttpGet("{id}/details")]
         public async Task<IActionResult> GetDetails(int id)
         {
-            var movie = await _unitOfWork.Movies.GetDetailsAsync(id);
+            var details = await _manager.MovieService.GetDetailsAsync(id);
 
-            if (movie == null) return NotFound();
+            if (details == null) return NotFound();
 
-            var details = new MovieDetailsDto
-            {
-                Id = movie.Details.Id,
-                Synopsis = movie.Details.Synopsis,
-                Language = movie.Details.Language,
-                Budget = movie.Details.Budget,
-                Reviews = movie.Reviews.Select(r => new ReviewDto
-                {
-                    Id = r.Id,
-                    ReviewerName = r.ReviwerName,
-                    Comment = r.Comment,
-                    Rating = r.Rating
-                }).ToList(),
-
-                Actors = movie.Actors.Select(a => new ActorDto
-                {
-                    Id = a.Id,
-                    Name = a.Name,
-                    BirthYear = a.BirthYear,
-                }).ToList()
-            };
             return Ok(details);
         }
 
@@ -117,27 +59,19 @@ namespace Fillum.Presentation.Controllers
         [HttpPut("{id}")]
         public async Task<IActionResult> PutMovie(int id, MovieUpdateDto dto)
         {
-            var movie = await _unitOfWork.Movies.GetAsync(id, withActors: false);
-
-            if (movie == null)
+            try
             {
-                return NotFound();
+                await _manager.MovieService.UpdateAsync(id, dto);
+                return NoContent();
             }
-
-            var genre = await _unitOfWork.Genres.GetByNameAsync(dto.Genre);
-            if (genre == null)
+            catch (KeyNotFoundException ex)
             {
-                return BadRequest("Genre does not exist.");
+                return NotFound(ex.Message);
             }
-
-            movie.Title = dto.Title;
-            movie.Year = dto.Year;
-            movie.Genre = genre;
-            movie.Duration = dto.Duration;
-
-            await _unitOfWork.CompleteAsync();
-
-            return NoContent();
+            catch (ArgumentException ex)
+            {
+                return BadRequest(ex.Message);
+            }
         }
 
 
@@ -147,51 +81,34 @@ namespace Fillum.Presentation.Controllers
         [HttpPost]
         public async Task<IActionResult> PostMovie(MovieCreateDto dto)
         {
-            var genre = await _unitOfWork.Genres.GetByNameAsync(dto.Genre!);
-
-            if (genre == null)
+            try
             {
-                return BadRequest("Genre does not exist.");
+                var movie = await _manager.MovieService.CreateAsync(dto);
+
+                return CreatedAtAction(
+                    nameof(GetMovie),
+                    new { id = movie.Id },
+                    movie
+                );
             }
-
-
-            var movie = new Movie
+            catch (ArgumentException ex)
             {
-                Title = dto.Title!,
-                Year = dto.Year,
-                Genre = genre,
-                Duration = dto.Duration,
-                Details = new MovieDetails
-                {
-                    Synopsis = dto.Details!.Synopsis,
-                    Language = dto.Details.Language,
-                    Budget = dto.Details.Budget
-                }
-            };
-
-            _unitOfWork.Movies.Add(movie);
-            await _unitOfWork.CompleteAsync();
-
-            return CreatedAtAction(
-                nameof(GetMovie),
-                new { id = movie.Id },
-                movie
-            );
+                return BadRequest(ex.Message);
+            }
         }
         // DELETE: api/Movies/5
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteMovie(int id)
         {
-            var movie = await _unitOfWork.Movies.GetAsync(id, false);
-            if (movie == null)
+            try
             {
-                return NotFound();
+                await _manager.MovieService.DeleteAsync(id);
+                return NoContent();
             }
-
-            _unitOfWork.Movies.Remove(movie);
-            await _unitOfWork.CompleteAsync();
-
-            return NoContent();
+            catch (KeyNotFoundException ex)
+            {
+                return NotFound(ex.Message);
+            }
         }
 
 

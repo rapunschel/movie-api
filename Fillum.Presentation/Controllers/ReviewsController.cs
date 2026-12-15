@@ -34,7 +34,7 @@ namespace Fillum.Presentation.Controllers
                 .Select(r => new ReviewDto
                 {
                     Id = r.Id,
-                    ReviewerName = r.ReviwerName,
+                    ReviewerName = r.ReviewerName,
                     Comment = r.Comment,
                     Rating = r.Rating
                 })
@@ -56,10 +56,10 @@ namespace Fillum.Presentation.Controllers
 
             var review = new Review
             {
-                ReviwerName = reviewDto.ReviewerName,
+                ReviewerName = reviewDto.ReviewerName,
                 Comment = reviewDto.Comment,
                 Rating = reviewDto.Rating,
-                movie = movie
+                Movie = movie
             };
 
             _unitOfWork.Reviews.Add(review);
@@ -68,7 +68,7 @@ namespace Fillum.Presentation.Controllers
             var result = new ReviewDto
             {
                 Id = review.Id,
-                ReviewerName = review.ReviwerName,
+                ReviewerName = review.ReviewerName,
                 Comment = review.Comment,
                 Rating = review.Rating
             };

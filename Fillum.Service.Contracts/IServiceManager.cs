@@ -5,7 +5,7 @@ namespace Fillum.Service.Contracts;
 public interface IServiceManager
 {
 
-    // IMovieService MovieService { get; }
+    IMovieService MovieService { get; }
     IActorService ActorService { get; }
     // IReviewService ReviewService { get; }
     // IGenreService GenreService { get; }

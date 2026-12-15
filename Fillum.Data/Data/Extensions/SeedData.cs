@@ -107,16 +107,16 @@ public static class Extension
         // 10 Reviews
         var reviews = new List<Review>
         {
-            new() { ReviwerName = "Alex", Comment = "Amazing movie!", Rating = 5 },
-            new() { ReviwerName = "Sarah", Comment = "Really enjoyed the story.", Rating = 4 },
-            new() { ReviwerName = "John", Comment = "One of the best movies ever.", Rating = 5 },
-            new() { ReviwerName = "Emma", Comment = "Great action scenes.", Rating = 4 },
-            new() { ReviwerName = "David", Comment = "A little too scary for me.", Rating = 3 },
-            new() { ReviwerName = "Lisa", Comment = "Beautiful cinematography.", Rating = 5 },
-            new() { ReviwerName = "Michael", Comment = "Very suspenseful.", Rating = 4 },
-            new() { ReviwerName = "Anna", Comment = "Excellent performances.", Rating = 5 },
-            new() { ReviwerName = "James", Comment = "Really entertaining.", Rating = 4 },
-            new() { ReviwerName = "Sophie", Comment = "A wonderful family movie.", Rating = 5 }
+            new() { ReviewerName = "Alex", Comment = "Amazing movie!", Rating = 5 },
+            new() { ReviewerName = "Sarah", Comment = "Really enjoyed the story.", Rating = 4 },
+            new() { ReviewerName = "John", Comment = "One of the best movies ever.", Rating = 5 },
+            new() { ReviewerName = "Emma", Comment = "Great action scenes.", Rating = 4 },
+            new() { ReviewerName = "David", Comment = "A little too scary for me.", Rating = 3 },
+            new() { ReviewerName = "Lisa", Comment = "Beautiful cinematography.", Rating = 5 },
+            new() { ReviewerName = "Michael", Comment = "Very suspenseful.", Rating = 4 },
+            new() { ReviewerName = "Anna", Comment = "Excellent performances.", Rating = 5 },
+            new() { ReviewerName = "James", Comment = "Really entertaining.", Rating = 4 },
+            new() { ReviewerName = "Sophie", Comment = "A wonderful family movie.", Rating = 5 }
         };
 
         // Connect one review to each movie

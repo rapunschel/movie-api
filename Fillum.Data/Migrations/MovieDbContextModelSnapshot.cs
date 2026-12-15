@@ -48,6 +48,7 @@ namespace Fillum.Data.Migrations
                         .HasColumnType("int");
 
                     b.Property<string>("Name")
+                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");
@@ -64,6 +65,7 @@ namespace Fillum.Data.Migrations
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<string>("Name")
+                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");
@@ -79,24 +81,20 @@ namespace Fillum.Data.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<int?>("DetailsId")
-                        .HasColumnType("int");
-
                     b.Property<int>("Duration")
                         .HasColumnType("int");
 
-                    b.Property<int?>("GenreId")
+                    b.Property<int>("GenreId")
                         .HasColumnType("int");
 
                     b.Property<string>("Title")
+                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<int>("Year")
                         .HasColumnType("int");
 
                     b.HasKey("Id");
-
-                    b.HasIndex("DetailsId");
 
                     b.HasIndex("GenreId");
 
@@ -115,12 +113,20 @@ namespace Fillum.Data.Migrations
                         .HasColumnType("float");
 
                     b.Property<string>("Language")
+                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<int>("MovieId")
+                        .HasColumnType("int");
+
                     b.Property<string>("Synopsis")
+                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("MovieId")
+                        .IsUnique();
 
                     b.ToTable("MovieDetails");
                 });
@@ -134,20 +140,22 @@ namespace Fillum.Data.Migrations
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<string>("Comment")
+                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("MovieId")
+                        .HasColumnType("int");
 
                     b.Property<int>("Rating")
                         .HasColumnType("int");
 
-                    b.Property<string>("ReviwerName")
+                    b.Property<string>("ReviewerName")
+                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
-
-                    b.Property<int?>("movieId")
-                        .HasColumnType("int");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("movieId");
+                    b.HasIndex("MovieId");
 
                     b.ToTable("Reviews");
                 });
@@ -169,30 +177,42 @@ namespace Fillum.Data.Migrations
 
             modelBuilder.Entity("Fillum.Core.Entities.Movie", b =>
                 {
-                    b.HasOne("Fillum.Core.Entities.MovieDetails", "Details")
-                        .WithMany()
-                        .HasForeignKey("DetailsId");
-
                     b.HasOne("Fillum.Core.Entities.Genre", "Genre")
                         .WithMany()
-                        .HasForeignKey("GenreId");
-
-                    b.Navigation("Details");
+                        .HasForeignKey("GenreId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
 
                     b.Navigation("Genre");
                 });
 
+            modelBuilder.Entity("Fillum.Core.Entities.MovieDetails", b =>
+                {
+                    b.HasOne("Fillum.Core.Entities.Movie", "Movie")
+                        .WithOne("Details")
+                        .HasForeignKey("Fillum.Core.Entities.MovieDetails", "MovieId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Movie");
+                });
+
             modelBuilder.Entity("Fillum.Core.Entities.Review", b =>
                 {
-                    b.HasOne("Fillum.Core.Entities.Movie", "movie")
+                    b.HasOne("Fillum.Core.Entities.Movie", "Movie")
                         .WithMany("Reviews")
-                        .HasForeignKey("movieId");
+                        .HasForeignKey("MovieId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
 
-                    b.Navigation("movie");
+                    b.Navigation("Movie");
                 });
 
             modelBuilder.Entity("Fillum.Core.Entities.Movie", b =>
                 {
+                    b.Navigation("Details")
+                        .IsRequired();
+
                     b.Navigation("Reviews");
                 });
 #pragma warning restore 612, 618
