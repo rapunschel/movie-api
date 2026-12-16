@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using Fillum.Core.DTOs.MovieDtos;
+using Fillum.Core.Models;
 using Fillum.Service.Contracts;
 using Microsoft.AspNetCore.Mvc;
 
@@ -23,12 +24,17 @@ namespace Fillum.Presentation.Controllers
         public async Task<ActionResult<IEnumerable<MovieDto>>> GetMovies(
             [FromQuery] string genre = "",
             [FromQuery] int year = 0,
-            [FromQuery] string actor = "")
+            [FromQuery] string actor = "",
+            [FromQuery] PaginationParameters pagination = null!)
         {
-            var movies = await _manager.MovieService.GetAllAsync(genre, year, actor);
+            pagination ??= new PaginationParameters();
+            var movies = await _manager.MovieService.GetAllAsync(genre, year, actor, pagination);
 
             return Ok(movies);
         }
+
+
+
 
         // GET: api/Movies/5
         [HttpGet("{id}")]

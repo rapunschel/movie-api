@@ -6,6 +6,7 @@ using Fillum.Core.DomainContracts;
 using Fillum.Core.DTOs;
 using Fillum.Core.DTOs.MovieDtos;
 using Fillum.Core.Entities;
+using Fillum.Core.Models;
 using Fillum.Service.Contracts;
 
 namespace Fillum.Services;
@@ -64,18 +65,44 @@ public class MovieService : IMovieService
         await _unitOfWork.CompleteAsync();
     }
 
-    public async Task<IEnumerable<MovieDto>> GetAllAsync(string genre, int year, string actor)
+    public async Task<PagedResult<MovieDto>> GetAllAsync(string genre, int year, string actor, PaginationParameters pagination)
     {
-        var movies = (await _unitOfWork.Movies.GetAllAsync(year, genre, actor)).Select(m => new MovieDto
-        {
-            Id = m.Id,
-            Title = m.Title,
-            Year = m.Year,
-            Genre = m.Genre.Name,
-            Duration = m.Duration
-        }).ToList();
 
-        return movies;
+        var movies = (await _unitOfWork.Movies.GetAllAsync(year, genre, actor)).ToList();
+        var totalItems = movies.Count;
+        var totalPages = (int)Math.Ceiling(
+            totalItems / (double)pagination.PageSize);
+
+        var pagedMovies = movies
+            .OrderBy(m => m.Id)
+            .Skip((pagination.Page - 1) * pagination.PageSize)
+            .Take(pagination.PageSize)
+            .Select(m => new MovieDto
+            {
+                Id = m.Id,
+                Title = m.Title,
+                Year = m.Year,
+                Genre = m.Genre.Name,
+                Duration = m.Duration,
+                Actors = m.Actors.Select(a => new ActorDto
+                {
+                    Id = a.Id,
+                    BirthYear = a.BirthYear,
+                    Name = a.Name
+                }).ToList()
+            })
+            .ToList();
+
+        System.Console.WriteLine($"PAGINATION: {pagination.PageSize} {pagination.Page}");
+
+        return new PagedResult<MovieDto>
+        {
+            Data = pagedMovies,
+            TotalItems = totalItems,
+            CurrentPage = pagination.Page,
+            TotalPages = totalPages,
+            PageSize = pagination.PageSize
+        };
 
     }
 

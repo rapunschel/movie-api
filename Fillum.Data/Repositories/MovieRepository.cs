@@ -28,14 +28,14 @@ public class MovieRepository : IMovieRepository
 
     public async Task<IEnumerable<Movie>> GetAllAsync(int? year, string genre, string actor)
     {
-        var query = _context.Movies.Include(m => m.Genre).AsQueryable();
+        var query = _context.Movies.Include(m => m.Genre).Include(m => m.Actors).AsQueryable();
 
         if (!string.IsNullOrEmpty(genre))
         {
             query = query.Where(m => m.Genre.Name == genre);
         }
 
-        if (year.HasValue)
+        if (year.HasValue && year.Value > 0)
         {
             query = query.Where(m => m.Year == year.Value);
         }
