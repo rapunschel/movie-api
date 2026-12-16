@@ -93,7 +93,6 @@ public class MovieService : IMovieService
             })
             .ToList();
 
-        System.Console.WriteLine($"PAGINATION: {pagination.PageSize} {pagination.Page}");
 
         return new PagedResult<MovieDto>
         {
