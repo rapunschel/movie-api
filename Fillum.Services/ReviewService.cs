@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using Fillum.Core.DomainContracts;
 using Fillum.Core.DTOs;
 using Fillum.Core.Entities;
+using Fillum.Core.Models;
 using Fillum.Service.Contracts;
 
 namespace Fillum.Services;
@@ -56,14 +57,23 @@ public class ReviewService : IReviewService
         await _unitOfWork.CompleteAsync();
     }
 
-    public async Task<IEnumerable<ReviewDto>> GetAllByMovieIdAsync(int movieId)
+    public async Task<PagedResult<ReviewDto>> GetAllByMovieIdAsync(int movieId, PaginationParameters pagination)
     {
         var movieExists = await _unitOfWork.Movies.AnyAsync(movieId);
 
-        if (!movieExists)
-            throw new KeyNotFoundException("Movie not found.");
+        var reviews = (await _unitOfWork.Reviews
+            .GetAllByMovieIdAsync(movieId))
+            .ToList();
 
-        var reviews = (await _unitOfWork.Reviews.GetAllByMovieIdAsync(movieId))
+        var totalItems = reviews.Count;
+
+        var totalPages = (int)Math.Ceiling(
+            totalItems / (double)pagination.PageSize);
+
+        var pagedReviews = reviews
+            .OrderBy(r => r.Id)
+            .Skip((pagination.Page - 1) * pagination.PageSize)
+            .Take(pagination.PageSize)
             .Select(r => new ReviewDto
             {
                 Id = r.Id,
@@ -73,8 +83,14 @@ public class ReviewService : IReviewService
             })
             .ToList();
 
-        return reviews;
+        return new PagedResult<ReviewDto>
+        {
+            Data = pagedReviews,
+            TotalItems = totalItems,
+            CurrentPage = pagination.Page,
+            TotalPages = totalPages,
+            PageSize = pagination.PageSize
+        };
+
     }
-
-
 }

@@ -3,6 +3,7 @@ using System.Threading.Tasks;
 using Fillum.Core.DTOs;
 using Fillum.Service.Contracts;
 using System.Collections.Generic;
+using Fillum.Core.Models;
 
 namespace Fillum.Presentation.Controllers;
 
@@ -20,11 +21,12 @@ public class ReviewsController : ControllerBase
 
     // GET: api/movies/{movieId}/reviews
     [HttpGet("~/api/movies/{movieId}/reviews")]
-    public async Task<IActionResult> GetReviews(int movieId)
+    public async Task<IActionResult> GetReviews(int movieId,
+    [FromQuery] PaginationParameters pagination)
     {
         try
         {
-            var reviews = await _manager.ReviewService.GetAllByMovieIdAsync(movieId);
+            var reviews = await _manager.ReviewService.GetAllByMovieIdAsync(movieId, pagination);
             return Ok(reviews);
         }
         catch (KeyNotFoundException ex)
