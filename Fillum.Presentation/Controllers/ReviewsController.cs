@@ -26,6 +26,7 @@ public class ReviewsController : ControllerBase
     {
         try
         {
+            pagination ??= new();
             var reviews = await _manager.ReviewService.GetAllByMovieIdAsync(movieId, pagination);
             return Ok(reviews);
         }

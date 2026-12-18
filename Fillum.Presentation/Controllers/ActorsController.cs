@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using Fillum.Core.DTOs;
 using Fillum.Service.Contracts;
 using System;
+using Fillum.Core.Models;
 
 namespace Fillum.Presentation.Controllers
 {
@@ -21,9 +22,12 @@ namespace Fillum.Presentation.Controllers
 
         // GET: api/actors
         [HttpGet]
-        public async Task<ActionResult<IEnumerable<ActorDto>>> GetActors()
+        public async Task<ActionResult<IEnumerable<ActorDto>>> GetActors(
+                [FromQuery] PaginationParameters pagination
+        )
         {
-            var actors = await _manager.ActorService.GetAllAsync();
+            pagination ??= new();
+            var actors = await _manager.ActorService.GetAllAsync(pagination);
             return Ok(actors);
         }
 

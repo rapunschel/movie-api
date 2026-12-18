@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using Fillum.Core.DomainContracts;
 using Fillum.Core.DTOs;
 using Fillum.Core.Entities;
+using Fillum.Core.Models;
 using Fillum.Service.Contracts;
 
 
@@ -19,17 +20,35 @@ public class ActorService : IActorService
         _unitOfWork = unitOfWork;
     }
 
-    public async Task<IEnumerable<ActorDto>> GetAllAsync()
+    public async Task<PagedResult<ActorDto>> GetAllAsync(PaginationParameters pagination)
     {
-        var query = await _unitOfWork.Actors.GetAllAsync();
-        var actors = query.Select(a => new ActorDto
-        {
-            Id = a.Id,
-            Name = a.Name,
-            BirthYear = a.BirthYear
-        }).ToList();
+        var actors = (await _unitOfWork.Actors.GetAllAsync()).ToList();
 
-        return actors;
+        var totalItems = actors.Count;
+
+        var totalPages = (int)Math.Ceiling(
+            totalItems / (double)pagination.PageSize);
+
+        var pagedActors = actors
+            .OrderBy(a => a.Id)
+            .Skip((pagination.Page - 1) * pagination.PageSize)
+            .Take(pagination.PageSize)
+            .Select(a => new ActorDto
+            {
+                Id = a.Id,
+                Name = a.Name,
+                BirthYear = a.BirthYear
+            })
+            .ToList();
+
+        return new PagedResult<ActorDto>
+        {
+            Data = pagedActors,
+            TotalItems = totalItems,
+            CurrentPage = pagination.Page,
+            TotalPages = totalPages,
+            PageSize = pagination.PageSize
+        };
     }
 
     public async Task<ActorDto?> GetAsync(int id)
