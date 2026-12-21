@@ -11,6 +11,6 @@ public class MovieDetailsCreateDto
     [Required]
     public required string Language { get; set; }
 
-    [Required]
+    [Range(0, double.MaxValue, ErrorMessage = "Budget must be positive.")]
     public double Budget { get; set; }
 }

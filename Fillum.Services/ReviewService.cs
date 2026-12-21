@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 using System.Linq;
 using System.Threading.Tasks;
 using Fillum.Core.DomainContracts;
@@ -25,6 +26,13 @@ public class ReviewService : IReviewService
 
         if (movie == null)
             throw new KeyNotFoundException("Movie not found.");
+
+
+        var reviewCount = await _unitOfWork.Reviews.CountByMovieIdAsync(movieId);
+
+        if (reviewCount > 10)
+            throw new ValidationException(
+                "A movie cannot have more than 10 reviews.");
 
         var review = new Review
         {

@@ -4,6 +4,7 @@ using Fillum.Core.DTOs;
 using Fillum.Service.Contracts;
 using System.Collections.Generic;
 using Fillum.Core.Models;
+using System;
 
 namespace Fillum.Presentation.Controllers;
 
@@ -31,6 +32,10 @@ public class ReviewsController : ControllerBase
             return Ok(reviews);
         }
         catch (KeyNotFoundException ex)
+        {
+            return NotFound(ex.Message);
+        }
+        catch (Exception ex)
         {
             return NotFound(ex.Message);
         }

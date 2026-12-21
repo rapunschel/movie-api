@@ -15,7 +15,11 @@ public class ReviewRepository : IReviewRepository
     {
         _context = context;
     }
-
+    public async Task<int> CountByMovieIdAsync(int movieId)
+    {
+        return await _context.Reviews
+            .CountAsync(r => r.MovieId == movieId);
+    }
     public void Add(Review review)
     {
         _context.Reviews.Add(review);
