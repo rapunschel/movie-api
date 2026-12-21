@@ -5,4 +5,5 @@
   <Project Path="Fillum.Presentation/Fillum.Presentation.csproj" />
   <Project Path="Fillum.Service.Contracts/Fillum.Service.Contracts.csproj" />
   <Project Path="Fillum.Services/Fillum.Services.csproj" />
+  <Project Path="Fillum.Tests/Fillum.Tests.csproj" />
 </Solution>
