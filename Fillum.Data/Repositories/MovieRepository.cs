@@ -81,4 +81,9 @@ public class MovieRepository : IMovieRepository
         _context.Movies.Update(movie);
     }
 
+    public bool MovieExists(string title)
+    {
+        return _context.Movies
+       .Any(m => m.Title.ToLower() == title.ToLower());
+    }
 }

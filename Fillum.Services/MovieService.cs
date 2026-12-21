@@ -23,6 +23,10 @@ public class MovieService : IMovieService
     {
         var genre = await _unitOfWork.Genres.GetByNameAsync(dto.Genre);
 
+        if (_unitOfWork.Movies.MovieExists(dto.Title))
+            throw new ArgumentException("Movie title already exists");
+
+
         if (genre == null)
             throw new ArgumentException("Genre does not exist.");
 

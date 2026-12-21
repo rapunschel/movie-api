@@ -10,6 +10,7 @@ public interface IMovieRepository
 
     Task<Movie?> GetAsync(int id, bool withActors = false);
 
+    bool MovieExists(string title);
     Task<Movie?> GetDetailsAsync(int id);
     Task<bool> AnyAsync(int id);
 
