@@ -22,8 +22,3 @@ dotnet ef migrations add InitialCreate --project Fillum.Data --startup-project F
 dotnet ef database update --project Fillum.Data --startup-project Fillum.API
 ```
 
-#### TODOS
-
-##### MovieController, post / put / get needs genreRepository.
-
-- public async Task<IActionResult> PutMovie(int id, MovieUpdateDto dto)
