@@ -1,9 +1,7 @@
-using System.Collections.Generic;
 using System.Threading.Tasks;
-using Fillum.Core.DTOs.GenreDtos;
 using Fillum.Core.DTOs.MovieDtos;
-using Fillum.Core.Entities;
 using Fillum.Core.Models;
+using Microsoft.AspNetCore.JsonPatch;
 
 namespace Fillum.Service.Contracts;
 
@@ -15,6 +13,7 @@ public interface IMovieService
     Task<MovieDto> CreateAsync(MovieCreateDto dto);
     Task UpdateAsync(int id, MovieUpdateDto dto);
     Task DeleteAsync(int id);
+    Task PatchAsync(int id, JsonPatchDocument<MoviePatchDto> patch);
     Task<MovieDetailsDto?> GetDetailsAsync(int id);
 }
 

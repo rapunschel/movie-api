@@ -8,6 +8,7 @@ using Fillum.Core.DTOs.MovieDtos;
 using Fillum.Core.Entities;
 using Fillum.Core.Models;
 using Fillum.Service.Contracts;
+using Microsoft.AspNetCore.JsonPatch;
 
 namespace Fillum.Services;
 
@@ -187,6 +188,65 @@ public class MovieService : IMovieService
         movie.Year = dto.Year;
         movie.Genre = genre;
         movie.Duration = dto.Duration;
+
+        await _unitOfWork.CompleteAsync();
+    }
+
+    public async Task PatchAsync(
+    int id,
+    JsonPatchDocument<MoviePatchDto> patch)
+    {
+        var movie = await _unitOfWork.Movies.GetAsync(id, false);
+
+        if (movie == null)
+            throw new KeyNotFoundException("Movie not found.");
+
+        var dto = new MoviePatchDto
+        {
+            Title = movie.Title,
+            Year = movie.Year,
+            Duration = movie.Duration,
+            Genre = movie.Genre.Name,
+            Details = new MovieDetailsPatchDto
+            {
+                Synopsis = movie.Details.Synopsis,
+                Language = movie.Details.Language,
+                Budget = movie.Details.Budget
+            }
+        };
+
+        patch.ApplyTo(dto);
+
+        if (!string.IsNullOrEmpty(dto.Title))
+            movie.Title = dto.Title;
+
+        if (dto.Year.HasValue)
+            movie.Year = dto.Year.Value;
+
+        if (dto.Duration.HasValue)
+            movie.Duration = dto.Duration.Value;
+
+        if (dto.Details != null)
+        {
+            if (dto.Details.Synopsis != null)
+                movie.Details.Synopsis = dto.Details.Synopsis;
+
+            if (dto.Details.Language != null)
+                movie.Details.Language = dto.Details.Language;
+
+            if (dto.Details.Budget.HasValue)
+                movie.Details.Budget = dto.Details.Budget.Value;
+        }
+
+        if (dto.Genre != movie.Genre.Name)
+        {
+            var genre = await _unitOfWork.Genres.GetByNameAsync(dto.Genre!);
+
+            if (genre == null)
+                throw new ArgumentException("Genre does not exist.");
+
+            movie.Genre = genre;
+        }
 
         await _unitOfWork.CompleteAsync();
     }

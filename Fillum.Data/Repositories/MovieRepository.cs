@@ -59,7 +59,7 @@ public class MovieRepository : IMovieRepository
 
     public async Task<Movie?> GetAsync(int id, bool withActors = false)
     {
-        var query = _context.Movies.Include(m => m.Genre).AsQueryable();
+        var query = _context.Movies.Include(m => m.Genre).Include(m => m.Details).AsQueryable();
         if (withActors)
         {
             query = query.Include(m => m.Actors);

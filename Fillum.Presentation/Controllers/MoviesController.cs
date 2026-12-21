@@ -5,6 +5,7 @@ using Fillum.Core.DTOs.MovieDtos;
 using Fillum.Core.Models;
 using Fillum.Service.Contracts;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.JsonPatch;
 
 namespace Fillum.Presentation.Controllers
 {
@@ -80,7 +81,16 @@ namespace Fillum.Presentation.Controllers
             }
         }
 
-
+        [HttpPatch("{id}")]
+        public async Task<IActionResult> Patch(
+            int id,
+            [FromBody] JsonPatchDocument<MoviePatchDto> patch)
+        {
+            if (patch == null)
+                return BadRequest();
+            await _manager.MovieService.PatchAsync(id, patch);
+            return NoContent();
+        }
 
         // POST: api/Movies
         // To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
